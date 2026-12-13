@@ -20,6 +20,101 @@
 
 ---
 
+## Prompt Library
+
+Browse prompts by category below. Each prompt is a Markdown file with YAML metadata at the top and the copy-ready system prompt in its body.
+
+### Copy a prompt manually
+
+1. Open a prompt from the index.
+2. In GitHub's rendered view, select and copy the prompt text below the YAML frontmatter. The frontmatter is metadata and is not part of the system prompt.
+
+### Prompt index
+
+<!-- PROMPT_INDEX_START -->
+
+### Coding
+
+| Prompt | Description | Target model | Tags |
+| --- | --- | --- | --- |
+| [React 18+ TypeScript Coding Assistant](prompts/coding/react-gemini-assistant.md) | Builds and reviews modern React applications with TypeScript, ESM, and Tailwind CSS. | gemini-2.5-pro | react, typescript, esm, tailwind |
+
+<!-- PROMPT_INDEX_END -->
+
+### Load prompts in Python
+
+The loader uses only the Python standard library. Run these examples from the repository root; install the SDK for the provider you intend to use.
+
+#### Google GenAI
+
+```python
+from google import genai
+from google.genai import types
+
+from src.prompt_loader import get_prompt_text, load_prompt
+
+prompt_path = "prompts/coding/react-gemini-assistant.md"
+system_prompt = get_prompt_text(prompt_path)
+metadata = load_prompt(prompt_path)["metadata"]
+client = genai.Client()
+response = client.models.generate_content(
+    model=metadata["target_model"],
+    contents="Create a typed React component for a searchable list.",
+    config=types.GenerateContentConfig(
+        system_instruction=system_prompt,
+        temperature=metadata["temperature"],
+    ),
+)
+print(response.text)
+```
+
+#### LiteLLM
+
+```python
+import litellm
+
+from src.prompt_loader import get_prompt_text, load_prompt
+
+prompt_path = "prompts/coding/react-gemini-assistant.md"
+system_prompt = get_prompt_text(prompt_path)
+metadata = load_prompt(prompt_path)["metadata"]
+response = litellm.completion(
+    model="gpt-4.1",
+    messages=[
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": "Create a typed React component for a searchable list."},
+    ],
+    temperature=metadata["temperature"],
+)
+print(response.choices[0].message.content)
+```
+
+#### OpenAI
+
+```python
+from openai import OpenAI
+
+from src.prompt_loader import get_prompt_text, load_prompt
+
+prompt_path = "prompts/coding/react-gemini-assistant.md"
+system_prompt = get_prompt_text(prompt_path)
+metadata = load_prompt(prompt_path)["metadata"]
+client = OpenAI()
+response = client.chat.completions.create(
+    model="gpt-4.1",
+    messages=[
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": "Create a typed React component for a searchable list."},
+    ],
+    temperature=metadata["temperature"],
+)
+print(response.choices[0].message.content)
+```
+
+To pass only the system prompt text, use `get_prompt_text("prompts/coding/react-gemini-assistant.md")`. Use `load_prompt(...)` when you also need its model and other metadata.
+
+---
+
 ## Support the Project
 
 If you find this collection valuable and appreciate the effort involved in obtaining and sharing these insights, please consider supporting the project.
